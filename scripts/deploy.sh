@@ -25,7 +25,7 @@ if [ -n "$(git status --porcelain)" ]; then
     exit 1
 fi
 
-rsync -avz --delete --chmod=D755,F644 \
+rsync -avz --delete --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
     ${DRY_RUN[@]+"${DRY_RUN[@]}"} \
     -e "ssh -o BatchMode=yes -o ConnectTimeout=5" \
     "$LOCAL_DIR" "$REMOTE:$REMOTE_DIR/" || exit 1
