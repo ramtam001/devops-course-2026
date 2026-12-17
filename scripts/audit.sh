@@ -71,6 +71,23 @@ check "Приложение доступно" "200"     "$(curl -s -o /dev/null 
 
 check "HTTPS-прокси работает" "200"     "$(curl --cacert /etc/ssl/certs/devops.crt -s -o /dev/null -w '%{http_code}' https://devops.local/app/health)"
 
+echo "[6] Контрольная работа № 2"
+
+check "Redis healthy" "healthy" \
+    "$(docker inspect -f '{{.State.Health.Status}}' kr2-redis-1)"
+
+check "Порт приложения только на localhost" "127.0.0.1:8003" \
+    "$(docker port kr2-app-1 8003/tcp)"
+
+check "Права файла .env" "600" \
+    "$(stat -c '%a' ~/kr2/.env)"
+
+check "Сертификат действителен ещё 30 дней" "yes" \
+    "$(openssl x509 -checkend 2592000 -noout -in /etc/ssl/certs/kr2.crt >/dev/null 2>&1 && echo yes || echo no)"
+
+check "Конфигурация Nginx kr2 активирована" "yes" \
+    "$(test -L /etc/nginx/sites-enabled/kr2 && test -f /etc/nginx/sites-enabled/kr2 && echo yes || echo no)"
+
 echo "Пройдено: $PASS, не пройдено: $FAIL"
 
 [[ $FAIL -eq 0 ]] && exit 0 || exit 1
